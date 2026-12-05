@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="GrokBench — Open-source xAI Grok API Workbench, SSE reasoning stream inspector, and SDK code generator.">
+  <meta name="theme-color" content="#0b0d10">
+  <title>GrokBench — xAI Grok API Workbench</title>
+  <link rel="icon" type="image/svg+xml" href="./favicon.svg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <a class="skip-link" href="#main-workspace">Skip to workspace</a>
+
+  <div class="app-shell">
+    <!-- Top Command Bar -->
+    <header class="topbar">
+      <div class="topbar-left">
+        <button type="button" class="icon-btn mobile-rail-toggle" id="rail-toggle-btn" aria-label="Toggle parameter sidebar" aria-expanded="false" aria-controls="config-rail">
+          <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <path d="M3 5h14M3 10h14M3 15h14" stroke-linecap="round"/>
+          </svg>
+        </button>
+
+        <a href="./" class="brand" aria-label="GrokBench home">
+          <img src="./favicon.svg" alt="" width="24" height="24" class="brand-icon">
+          <span class="brand-name">GrokBench</span>
+          <span class="brand-tag">xAI API v1</span>
+        </a>
+      </div>
+
+      <nav class="mode-nav" aria-label="Workspace views">
+        <div class="segmented-tabs" role="tablist" aria-label="Workspace tabs">
+          <button type="button" role="tab" id="tab-workbench" aria-selected="true" aria-controls="panel-workbench" data-tab="workbench" class="tab-btn">
+            Workbench
+          </button>
+          <button type="button" role="tab" id="tab-sdk" aria-selected="false" aria-controls="panel-sdk" data-tab="sdk" class="tab-btn">
+            SDK &amp; cURL
+          </button>
+          <button type="button" role="tab" id="tab-templates" aria-selected="false" aria-controls="panel-templates" data-tab="templates" class="tab-btn">
+            Templates
+          </button>
+        </div>
+      </nav>
+
+      <div class="topbar-right">
+        <button type="button" class="status-pill" id="connection-status-btn" command="show-modal" commandfor="api-modal">
+          <span class="status-dot" data-mode="demo" aria-hidden="true"></span>
+          <span id="connection-status-label">Demo Mode</span>
+        </button>
+
+        <button type="button" class="icon-btn" id="theme-toggle-btn" aria-label="Switch to light mode" title="Toggle theme">
+          <svg class="icon-sun" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <circle cx="10" cy="10" r="3.5"/>
+            <path d="M10 2.5v2M10 15.5v2M2.5 10h2M15.5 10h2M4.7 4.7l1.4 1.4M13.9 13.9l1.4 1.4M15.3 4.7l-1.4 1.4M6.1 13.9l-1.4 1.4" stroke-linecap="round"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 20 20" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <path d="M15.8 12.6A6.5 6.5 0 0 1 7.4 4.2a6.6 6.6 0 1 0 8.4 8.4Z" stroke-linejoin="round"/>
+          </svg>
+        </button>
+
+        <button type="button" class="btn-secondary btn-sm" id="open-api-btn" command="show-modal" commandfor="api-modal">
+          <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+            <path d="M12.5 7.5a3.5 3.5 0 1 1-4.95 4.95L4 16H2.5v-1.5l1.5-1.5h1.5v-1.5l1.55-1.55a3.5 3.5 0 0 1 5.45-2.45Z" stroke-linejoin="round"/>
+            <circle cx="13" cy="7" r="0.8" fill="currentColor" stroke="none"/>
+          </svg>
+          <span>API Key</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 2-Column App Layout -->
+    <div class="workspace-grid">
+      <!-- Left Parameter Rail -->
+      <aside class="config-rail" id="config-rail" aria-label="Model and request parameters">
+        <div class="rail-scroll">
+          <section class="rail-section">
+            <div class="rail-section-head">
+              <h2>Model</h2>
+              <span class="mono-badge" id="active-endpoint-badge">/v1/chat</span>
+            </div>
+
+            <div class="field-group">
+              <label for="model-select" class="field-label">Target Grok model</label>
+              <select id="model-select" class="control-select">
+                <option value="grok-4">grok-4 — Flagship Reasoning</option>
+                <option value="grok-4-fast">grok-4-fast — Low-Latency Agent</option>
+                <option value="grok-3">grok-3 — General Flagship</option>
+                <option value="grok-3-mini">grok-3-mini — Fast Reasoning</option>
+                <option value="custom">Custom model ID…</option>
+              </select>
+            </div>
+
+            <div class="field-group" id="custom-model-group" hidden>
+              <label for="custom-model-input" class="field-label">Custom model ID</label>
+              <input type="text" id="custom-model-input" class="control-input mono" placeholder="e.g. grok-4-0709" autocomplete="off" spellcheck="false">
+            </div>
+          </section>
+
+          <section class="rail-section">
+            <div class="rail-section-head">
+              <h2>System Prompt</h2>
+              <button type="button" class="text-btn" id="reset-system-btn">Reset</button>
+            </div>
+            <div class="field-group">
+              <label for="system-prompt" class="visually-hidden">System instructions</label>
+              <textarea id="system-prompt" class="control-textarea auto-size-sm" spellcheck="true">You are Grok, a concise, first-principles systems engineer. Prefer concrete code, explicit edge cases, and crisp markdown structure.</textarea>
+            </div>
+          </section>
+
+          <section class="rail-section">
+            <div class="rail-section-head">
+              <h2>Inference Controls</h2>
+            </div>
+
+            <div class="field-group">
+              <div class="slider-header">
+                <label for="temperature-range" class="field-label">Temperature</label>
+                <output for="temperature-range" id="temperature-value" class="tabular-val">0.40</output>
+              </div>
+              <input type="range" id="temperature-range" class="control-range" min="0" max="2" step="0.05" value="0.4">
+            </div>
+
+            <div class="field-group">
+              <div class="slider-header">
+                <label for="max-tokens-range" class="field-label">Max tokens</label>
+                <output for="max-tokens-range" id="max-tokens-value" class="tabular-val">2048</output>
+              </div>
+              <input type="range" id="max-tokens-range" class="control-range" min="256" max="8192" step="256" value="2048">
+            </div>
+
+            <div class="toggle-list">
+              <label class="toggle-row" for="stream-toggle">
+                <span class="toggle-copy">
+                  <span class="toggle-title">SSE Streaming</span>
+                  <span class="toggle-desc">Incremental token chunks</span>
+                </span>
+                <input type="checkbox" id="stream-toggle" class="toggle-input" checked>
+              </label>
+
+              <label class="toggle-row" for="reasoning-toggle">
+                <span class="toggle-copy">
+                  <span class="toggle-title">Reasoning trace</span>
+                  <span class="toggle-desc">Inspect thought summary</span>
+                </span>
+                <input type="checkbox" id="reasoning-toggle" class="toggle-input" checked>
+              </label>
+
+              <label class="toggle-row" for="json-toggle">
+                <span class="toggle-copy">
+                  <span class="toggle-title">Structured JSON</span>
+                  <span class="toggle-desc">json_object response format</span>
+                </span>
+                <input type="checkbox" id="json-toggle" class="toggle-input">
+              </label>
+            </div>
+          </section>
+
+          <section class="rail-section telemetry-card" aria-label="Session telemetry">
+            <div class="rail-section-head">
+              <h2>Telemetry</h2>
+              <span class="telemetry-mode" id="telemetry-mode-badge">SANDBOX</span>
+            </div>
+            <dl class="telemetry-grid">
+              <div class="telemetry-item">
+                <dt>TTFT</dt>
+                <dd id="metric-ttft" class="tabular-val">—</dd>
+              </div>
+              <div class="telemetry-item">
+                <dt>Speed</dt>
+                <dd id="metric-tps" class="tabular-val">—</dd>
+              </div>
+              <div class="telemetry-item">
+                <dt>Session tokens</dt>
+                <dd id="metric-tokens" class="tabular-val">0</dd>
+              </div>
+              <div class="telemetry-item">
+                <dt>Requests</dt>
+                <dd id="metric-requests" class="tabular-val">0</dd>
+              </div>
+            </dl>
+          </section>
+        </div>
+      </aside>
+
+      <!-- Main Stage -->
+      <main id="main-workspace" class="main-stage">
+        <!-- TAB 1: WORKBENCH -->
+        <section id="panel-workbench" role="tabpanel" aria-labelledby="tab-workbench" class="tab-panel workbench-panel">
+          <div class="thread-scroll" id="thread-scroll" aria-live="off">
+            <!-- Fresh Empty State -->
+            <div class="empty-hero" id="empty-hero">
+              <div class="hero-kicker">
+                <span class="kicker-dot" aria-hidden="true"></span>
+                <span>xAI OpenAI-Compatible Endpoint Ready</span>
+              </div>
+              <h1>Build, stream &amp; inspect Grok responses.</h1>
+              <p class="hero-sub">
+                Direct browser integration for <code>api.x.ai/v1/chat/completions</code> with SSE reasoning trace inspection, JSON schema enforcement, and live SDK export. Run immediately in Sandbox Mode or connect your xAI API key.
+              </p>
+
+              <div class="starter-grid" aria-label="Quick starter prompts">
+                <button type="button" class="starter-card" data-starter="rate-limiter">
+                  <span class="starter-tag">Code Audit</span>
+                  <span class="starter-title">Fix race conditions in a Redis token bucket</span>
+                  <span class="starter-desc">Streams reasoning trace + atomic Lua patch</span>
+                </button>
+
+                <button type="button" class="starter-card" data-starter="sse-parser">
+                  <span class="starter-tag">xAI SDK</span>
+                  <span class="starter-title">Zero-dependency TypeScript SSE stream parser</span>
+                  <span class="starter-desc">Handles partial frames &amp; reasoning_content deltas</span>
+                </button>
+
+                <button type="button" class="starter-card" data-starter="json-incident">
+                  <span class="starter-tag">Structured JSON</span>
+                  <span class="starter-title">Extract incident telemetry from raw logs</span>
+                  <span class="starter-desc">Enforces strict JSON output for agent pipelines</span>
+                </button>
+
+                <button type="button" class="starter-card" data-starter="tool-schema">
+                  <span class="starter-tag">Agentic Tools</span>
+                  <span class="starter-title">Design a Grok multi-tool execution schema</span>
+                  <span class="starter-desc">Function definitions with strict parameter validation</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- Live Message Stream -->
+            <div class="message-list" id="message-list" hidden aria-label="Conversation transcript"></div>
+          </div>
+
+          <!-- Composer Dock -->
+          <div class="composer-dock">
+            <form id="chat-form" class="composer-form">
+              <div class="composer-box">
+                <label for="chat-input" class="visually-hidden">Prompt message</label>
+                <textarea
+                  id="chat-input"
+                  class="composer-textarea"
+                  placeholder="Ask Grok anything — Enter to send, Shift+Enter for newline…"
+                  rows="1"
+                  required
+                ></textarea>
+
+                <div class="composer-actions">
+                  <div class="composer-meta">
+                    <span class="composer-hint" id="composer-mode-hint">Sandbox stream active · <button type="button" class="inline-link" command="show-modal" commandfor="api-modal">Connect xAI key</button> for live inference</span>
+                  </div>
+
+                  <div class="composer-buttons">
+                    <button type="button" class="btn-ghost btn-sm" id="clear-thread-btn" hidden>Clear</button>
+                    <button type="button" class="btn-danger btn-sm" id="stop-stream-btn" hidden>Stop</button>
+                    <button type="submit" class="btn-primary btn-sm" id="send-btn">
+                      <span>Send</span>
+                      <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                        <path d="M4 10h11M10.5 4.5L16 10l-5.5 5.5" stroke-linecap="round" stroke-linejoin="round"/>
+                      </svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- TAB 2: SDK & CURL GENERATOR -->
+        <section id="panel-sdk" role="tabpanel" aria-labelledby="tab-sdk" class="tab-panel sdk-panel" hidden>
+          <div class="panel-inner">
+            <div class="panel-header">
+              <div>
+                <h1>Live xAI SDK &amp; cURL Exporter</h1>
+                <p class="panel-subtitle">Automatically synced with your active model, system prompt, temperature, JSON mode, and latest prompt.</p>
+              </div>
+              <div class="sdk-lang-bar" role="group" aria-label="Code snippet language">
+                <button type="button" class="chip-btn active" data-sdk-lang="curl">cURL</button>
+                <button type="button" class="chip-btn" data-sdk-lang="typescript">TypeScript</button>
+                <button type="button" class="chip-btn" data-sdk-lang="python">Python</button>
+                <button type="button" class="chip-btn" data-sdk-lang="deferred">Deferred API</button>
+              </div>
+            </div>
+
+            <div class="code-window">
+              <div class="code-window-bar">
+                <span class="code-filename mono" id="sdk-filename">grok-request.sh</span>
+                <span class="copy-wrap">
+                  <button type="button" class="copy-btn" command="--copy" commandfor="sdk-code-output" aria-label="Copy SDK code snippet">
+                    <svg viewBox="0 0 20 20" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true">
+                      <rect x="7" y="7" width="9" height="9" rx="1.8"/>
+                      <path d="M13 7V5.2A1.2 1.2 0 0 0 11.8 4H5.2A1.2 1.2 0 0 0 4 5.2v6.6A1.2 1.2 0 0 0 5.2 13H7"/>
+                    </svg>
+                    <span>Copy</span>
+                  </button>
+                  <span class="copy-tip" role="status"></span>
+                </span>
+              </div>
+              <pre class="code-pre"><code id="sdk-code-output" class="mono"></code></pre>
+            </div>
+
+            <div class="integration-notes">
+              <article class="note-card">
+                <h3>Drop-in OpenAI Compatibility</h3>
+                <p>Point any OpenAI-compatible client at <code>https://api.x.ai/v1</code> with your <code>XAI_API_KEY</code> bearer token.</p>
+              </article>
+              <article class="note-card">
+                <h3>Zero-Server BYOK Security</h3>
+                <p>When using Live Mode in GrokBench, requests go directly from your browser to xAI. No telemetry or API keys are sent to third-party servers.</p>
+              </article>
+              <article class="note-card">
+                <h3>Deferred Reasoning Support</h3>
+                <p>Long-running Grok reasoning tasks can be polled asynchronously via <code>GET /v1/chat/deferred-completion/{id}</code> for up to 24 hours.</p>
+              </article>
+            </div>
+          </div>
+        </section>
+
+        <!-- TAB 3: TEMPLATES -->
+        <section id="panel-templates" role="tabpanel" aria-labelledby="tab-templates" class="tab-panel templates-panel" hidden>
+          <div class="panel-inner">
+            <div class="panel-header">
+              <div>
+                <h1>Grok Engineering Blueprints</h1>
+                <p class="panel-subtitle">Load tuned system prompts, parameter presets, and test inputs directly into the Workbench.</p>
+              </div>
+            </div>
+
+            <div class="template-grid" id="template-grid"></div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- Native Modal Dialog for xAI API Configuration (No role="dialog" / aria-modal per Modern Web Guidance) -->
+  <dialog id="api-modal" class="modal-dialog" aria-labelledby="api-modal-title">
+    <div class="modal-card">
+      <div class="modal-header">
+        <div>
+          <h2 id="api-modal-title">Connect xAI Grok API</h2>
+          <p class="modal-subtitle">Use your own xAI API key for live inference, or stay in Sandbox Mode.</p>
+        </div>
+        <form method="dialog">
+          <button type="submit" class="icon-btn" value="cancel" aria-label="Close API settings">
+            <svg viewBox="0 0 20 20" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true">
+              <path d="M5 5l10 10M15 5L5 15" stroke-linecap="round"/>
+            </svg>
+          </button>
+        </form>
+      </div>
+
+      <form id="api-config-form" class="modal-body">
+        <div class="field-group">
+          <label for="api-key-input" class="field-label">xAI API Key</label>
+          <div class="input-with-action">
+            <input
+              type="password"
+              id="api-key-input"
+              class="control-input mono"
+              placeholder="xai-••••••••••••••••••••••••"
+              autocomplete="off"
+              spellcheck="false"
+            >
+            <button type="button" class="btn-ghost btn-xs" id="toggle-key-visibility" aria-label="Show API key">Show</button>
+          </div>
+          <p class="field-help">Stored locally in your browser only. Create keys at <a href="https://console.x.ai" target="_blank" rel="noopener noreferrer">console.x.ai</a>.</p>
+        </div>
+
+        <div class="field-group">
+          <label for="api-base-url" class="field-label">Base URL</label>
+          <input
+            type="url"
+            id="api-base-url"
+            class="control-input mono"
+            value="https://api.x.ai/v1"
+            placeholder="https://api.x.ai/v1"
+            required
+          >
+          <p class="field-help">Defaults to xAI's official API. Override if routing through a CORS or enterprise gateway.</p>
+        </div>
+
+        <fieldset class="storage-fieldset">
+          <legend class="field-label">Key persistence</legend>
+          <div class="radio-row">
+            <label class="radio-card">
+              <input type="radio" name="key-storage" value="session" checked>
+              <span>
+                <strong>Session only</strong>
+                <small>Cleared when tab closes</small>
+              </span>
+            </label>
+            <label class="radio-card">
+              <input type="radio" name="key-storage" value="local">
+              <span>
+                <strong>Remember locally</strong>
+                <small>Saved in localStorage</small>
+              </span>
+            </label>
+          </div>
+        </fieldset>
+
+        <div class="verify-banner" id="verify-banner" hidden role="status"></div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn-ghost" id="clear-key-btn">Use Demo Mode</button>
+          <div class="modal-footer-right">
+            <button type="button" class="btn-secondary" id="test-connection-btn">Test Connection</button>
+            <button type="submit" class="btn-primary" id="save-api-btn">Save &amp; Connect</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </dialog>
+
+  <!-- Accessible Top-Layer Notification Region (popover="manual" per Modern Web Guidance) -->
+  <div role="region" aria-label="Notifications" class="toast-region" id="toast-region"></div>
+
+  <script type="module" src="./js/app.js"></script>
+</body>
+</html>
